@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import {
@@ -14,6 +15,8 @@ import {
   validateState,
   verifyReadback,
 } from './validate.mjs';
+
+const VALIDATOR = fileURLToPath(new URL('./validate.mjs', import.meta.url));
 
 const BASE_STATE = {
   actors: [{ actor_id: 'actor_tracked_loader' }],
@@ -202,7 +205,7 @@ test('CLI executes cleanly on valid state+patch and rejects invalid pair with ex
 
     const out = execFileSync(
       process.execPath,
-      ['validator/validate.mjs', 'patch', stateFile, patchFile],
+      [VALIDATOR, 'patch', stateFile, patchFile],
       { encoding: 'utf8' },
     );
     const parsed = JSON.parse(out);
@@ -214,7 +217,7 @@ test('CLI executes cleanly on valid state+patch and rejects invalid pair with ex
     try {
       execFileSync(
         process.execPath,
-        ['validator/validate.mjs', 'patch', stateFile, patchFile],
+        [VALIDATOR, 'patch', stateFile, patchFile],
         { encoding: 'utf8', stdio: 'pipe' },
       );
     } catch (err) {
