@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Tokenizer — Interactive &lt;div&gt; Block Machine</title>
+  <style>
+    :root {
+      --steel-1: #d5d8dc;
+      --steel-2: #b8bdc4;
+      --steel-3: #8c939c;
+      --steel-dark: #484e56;
+      --steel-cavity: #2a2e33;
+      --panel-bg: #c6cacf;
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text-dark: #1f2429;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #f1f3f5 0%, #d8dde3 65%, #bfc6ce 100%);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: #1f2429;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button.ui-btn {
+      appearance: none;
+      border: 1px solid #9aa1a9;
+      background: linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%);
+      color: #1f2429;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    button.ui-btn:hover {
+      filter: brightness(0.97);
+    }
+
+    button.ui-btn:active {
+      transform: translateY(1px);
+    }
+
+    button.ui-btn.primary {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+
+    button.ui-btn.danger {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      color: #ffffff;
+      border-color: #b91c1c;
+    }
+
+    /* Main Machine Layout */
+    .machine-grid {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 760px) {
+      .machine-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Steel Enclosure Base */
+    .enclosure {
+      position: relative;
+      background: linear-gradient(145deg, #d7dade 0%, #aeb4bc 48%, #9aa0a8 100%);
+      border: 2px solid #6b7280;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.7),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+        0 14px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .rivet {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f3f4f6, #6b7280);
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+    .rivet.tl { top: 6px; left: 6px; }
+    .rivet.tr { top: 6px; right: 6px; }
+    .rivet.bl { bottom: 6px; left: 6px; }
+    .rivet.br { bottom: 6px; right: 6px; }
+
+    /* Left Panel: Top Cap + Key + Sliders */
+    .control-door {
+      background: linear-gradient(180deg, #cfd3d8 0%, #b5bac1 100%);
+      border: 2px solid #7c828a;
+      border-radius: 6px;
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      height: 100%;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8), 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .top-cap-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #272b30;
+      border-bottom: 1px solid rgba(0,0,0,0.15);
+      padding-bottom: 4px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Key Lock */
+    .key-lock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key-cylinder {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f3f4f6, #7c828b 70%, #4b5563);
+      border: 2px solid #4b5563;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.7);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .key-cylinder.unlocked {
+      transform: rotate(90deg);
+    }
+
+    .key-fob {
+      width: 10px;
+      height: 28px;
+      background: #1f2429;
+      border-radius: 3px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .key-fob::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .lock-status {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .lock-status.locked {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    /* Three Vertical Sliders */
+    .sliders-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      flex: 1;
+      min-height: 250px;
+    }
+
+    .slider-channel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 6px;
+      padding: 8px 4px;
+    }
+
+    .slider-title {
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .slider-title .code {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .slider-title .name {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #4b5563;
+    }
+
+    .vertical-track-wrap {
+      position: relative;
+      height: 160px;
+      width: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vertical-track-wrap::before {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 140px;
+      background: #1f2429;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+    }
+
+    input[type="range"].v-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 148px;
+      height: 36px;
+      background: transparent;
+      transform: rotate(-90deg);
+      cursor: pointer;
+      margin: 0;
+      z-index: 2;
+    }
+
+    input[type="range"].v-slider:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    input[type="range"].v-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 32px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #e5e7eb 0%, #9ca3af 50%, #d1d5db 100%);
+      border: 1px solid #374151;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
+
+    input[type="range"].v-slider::-moz-range-thumb {
+      width: 24px;
+      height: 32px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #e5e7eb 0%, #9ca3af 50%, #d1d5db 100%);
+      border: 1px solid #374151;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    }
+
+    .slider-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1f2429;
+      color: #34d399;
+      padding: 3px 6px;
+      border-radius: 4px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .panel-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Right Panel: Open Machine Cavity */
+    .cavity {
+      background: linear-gradient(180deg, #2b3036 0%, #1d2126 100%);
+      border: 3px solid #4b525a;
+      border-radius: 6px;
+      min-height: 440px;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      padding: 18px 16px 20px;
+      box-shadow: inset 0 10px 28px rgba(0,0,0,0.7);
+    }
+
+    /* Linear Actuator Rail (Left inside cavity) */
+    .actuator-bay {
+      position: relative;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .lead-screw-rail {
+      width: 28px;
+      height: 100%;
+      background: linear-gradient(90deg, #4b5563, #9ca3af 30%, #6b7280 70%, #374151);
+      border-radius: 4px;
+      position: relative;
+      border: 1px solid #1f2937;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.5);
+    }
+
+    .lead-screw-threads {
+      position: absolute;
+      left: 50%;
+      top: 12px;
+      bottom: 34px;
+      width: 8px;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(
+        0deg,
+        #d1d5db 0px,
+        #d1d5db 2px,
+        #4b5563 2px,
+        #4b5563 5px
+      );
+      border-radius: 2px;
+    }
+
+    .bottom-stepper {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 32px;
+      background: linear-gradient(180deg, #1f2937, #111827);
+      border: 1px solid #6b7280;
+      border-radius: 4px;
+    }
+
+    .carriage {
+      position: absolute;
+      left: 50%;
+      width: 52px;
+      height: 42px;
+      transform: translate(-50%, 50%);
+      background: linear-gradient(180deg, #d1d5db, #9ca3af);
+      border: 2px solid #374151;
+      border-radius: 5px;
+      z-index: 15;
+      transition: bottom 0.14s ease-out;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pusher-motor {
+      width: 28px;
+      height: 26px;
+      background: #1f2429;
+      border: 1px solid #6b7280;
+      border-radius: 3px;
+    }
+
+    .push-rod {
+      position: absolute;
+      left: 46px;
+      top: 50%;
+      height: 8px;
+      width: 36px;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #f3f4f6, #9ca3af);
+      border: 1px solid #4b5563;
+      border-radius: 0 4px 4px 0;
+      transition: width 0.12s ease-out;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .push-rod-tip {
+      position: absolute;
+      right: -4px;
+      top: -3px;
+      width: 8px;
+      height: 12px;
+      background: #f59e0b;
+      border-radius: 2px;
+      border: 1px solid #b45309;
+    }
+
+    /* Tower & Turntable Bay */
+    .tower-bay {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12px;
+    }
+
+    .hud-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      z-index: 20;
+    }
+
+    .hud-pill {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #e5e7eb;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .hud-pill span {
+      color: #34d399;
+    }
+
+    .hud-pill.warn span {
+      color: #fbbf24;
+    }
+
+    .hud-pill.danger span {
+      color: #f87171;
+    }
+
+    /* The Stack of <div> Blocks */
+    .tower-stage {
+      position: relative;
+      width: 196px;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      transition: transform 0.3s ease;
+      z-index: 10;
+    }
+
+    .tower-stage.collapsed {
+      animation: towerCollapse 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes towerCollapse {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(8deg) translateX(10px); }
+      100% { transform: rotate(22deg) translate(36px, 24px); opacity: 0.72; }
+    }
+
+    .tower-layer {
+      width: 164px;
+      height: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      position: relative;
+      transition: transform 0.22s ease;
+      padding: 0 2px;
+    }
+
+    .tower-layer.targeted {
+      filter: brightness(1.12);
+    }
+
+    .tower-layer.targeted::before {
+      content: '▸';
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #f59e0b;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* Every block is an actual <div> */
+    .token-block {
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.28);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 255, 255, 0.38),
+        inset 0 -2px 2px rgba(0, 0, 0, 0.22),
+        0 2px 4px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease-out, opacity 0.2s ease, outline 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 800;
+      color: rgba(0, 0, 0, 0.45);
+      font-family: ui-monospace, monospace;
+    }
+
+    .token-block:hover {
+      filter: brightness(1.12);
+    }
+
+    .token-block.targeted {
+      outline: 2px solid #ffffff;
+      outline-offset: 1px;
+      z-index: 5;
+    }
+
+    .token-block.extracted {
+      opacity: 0.12;
+      pointer-events: none;
+      transform: translateX(64px) scale(0.9);
+    }
+
+    /* Rotary Turntable */
+    .turntable {
+      width: 210px;
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    .turntable-disc {
+      width: 196px;
+      height: 12px;
+      background: linear-gradient(90deg, #6b7280, #e5e7eb 35%, #9ca3af 70%, #4b5563);
+      border-radius: 50% / 6px;
+      border: 1px solid #374151;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.6);
+    }
+
+    .turntable-base {
+      width: 168px;
+      height: 10px;
+      background: linear-gradient(90deg, #4b5563, #9ca3af 50%, #374151);
+      border-radius: 0 0 8px 8px;
+      border: 1px solid #1f2937;
+    }
+
+    /* Extracted <div> Token Tray */
+    .token-tray {
+      width: 100%;
+      max-width: 1040px;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tray-header h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #374151;
+    }
+
+    .dom-inspector {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #111827;
+      color: #93c5fd;
+      padding: 6px 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .extracted-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+      align-items: center;
+    }
+
+    .empty-tray {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .token-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      color: #111827;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">&lt;div&gt; TOKENIZER</span>
+      <h1>The Tokenizer — Mechanical &lt;div&gt; Extractor</h1>
+    </div>
+    <div class="header-controls">
+      <button id="soundToggleBtn" class="ui-btn" type="button">🔊 Sound: ON</button>
+      <button id="resetBtn" class="ui-btn danger" type="button">↺ Reset Tower</button>
+    </div>
+  </header>
+
+  <main class="machine-grid">
+    <!-- Left Enclosure Door: Controls -->
+    <section class="enclosure" aria-label="Tokenizer Control Panel">
+      <div class="rivet tl"></div><div class="rivet tr"></div>
+      <div class="rivet bl"></div><div class="rivet br"></div>
+
+      <div class="control-door">
+        <div class="top-cap-label">Top Cap</div>
+
+        <div class="key-lock-wrap">
+          <div id="keyLockBtn" class="key-cylinder unlocked" role="button" tabindex="0" aria-label="Toggle Key Lock">
+            <div class="key-fob"></div>
+          </div>
+          <div id="lockStatus" class="lock-status">KEY: UNLOCKED</div>
+        </div>
+
+        <div class="sliders-row">
+          <div class="slider-channel">
+            <div class="slider-title">
+              <span class="code">S1</span>
+              <span class="name">INDEX</span>
+            </div>
+            <div class="vertical-track-wrap">
+              <input id="s1Input" class="v-slider" type="range" min="1" max="18" step="1" value="9" aria-label="S1 Index Layer" />
+            </div>
+            <div id="s1Readout" class="slider-readout">L09</div>
+          </div>
+
+          <div class="slider-channel">
+            <div class="slider-title">
+              <span class="code">S2</span>
+              <span class="name">TRAVERSE</span>
+            </div>
+            <div class="vertical-track-wrap">
+              <input id="s2Input" class="v-slider" type="range" min="0" max="2" step="1" value="1" aria-label="S2 Traverse Slot" />
+            </div>
+            <div id="s2Readout" class="slider-readout">MID</div>
+          </div>
+
+          <div class="slider-channel">
+            <div class="slider-title">
+              <span class="code">S3</span>
+              <span class="name">STROKE</span>
+            </div>
+            <div class="vertical-track-wrap">
+              <input id="s3Input" class="v-slider" type="range" min="0" max="100" step="1" value="0" aria-label="S3 Stroke Extension" />
+            </div>
+            <div id="s3Readout" class="slider-readout">0%</div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="pulseExtractBtn" class="ui-btn primary" type="button" style="width:100%; justify-content:center;">
+            ⚡ Actuate Stroke (Pop &lt;div&gt;)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Enclosure: Open Machine Bay -->
+    <section class="enclosure" aria-label="Tokenizer Internal Mechanism">
+      <div class="rivet tl"></div><div class="rivet tr"></div>
+      <div class="rivet bl"></div><div class="rivet br"></div>
+
+      <div class="cavity">
+        <!-- Vertical Lead Screw & Horizontal Push Rod -->
+        <div class="actuator-bay">
+          <div class="lead-screw-rail">
+            <div class="lead-screw-threads"></div>
+            <div class="bottom-stepper"></div>
+          </div>
+          <div id="carriage" class="carriage" style="bottom: 50%;">
+            <div class="pusher-motor"></div>
+            <div id="pushRod" class="push-rod" style="width: 36px;">
+              <div class="push-rod-tip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rainbow <div> Block Tower on Rotary Turntable -->
+        <div class="tower-bay">
+          <div class="hud-overlay">
+            <div id="stabilityPill" class="hud-pill">STABILITY: <span>100%</span></div>
+            <div id="countPill" class="hud-pill">EXTRACTED: <span>0 / 54</span></div>
+          </div>
+
+          <div id="towerStage" class="tower-stage"></div>
+
+          <div id="turntable" class="turntable">
+            <div class="turntable-disc"></div>
+            <div class="turntable-base"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Extracted <div> Token Output Tray -->
+  <section class="token-tray" aria-label="Extracted DOM Tokens">
+    <div class="tray-header">
+      <h2>Live DOM Target &amp; Extracted &lt;div&gt; Tokens</h2>
+      <span style="font-size: 11px; color: #6b7280;">Click any &lt;div&gt; block directly or dial S1 / S2 / S3</span>
+    </div>
+    <div id="domInspector" class="dom-inspector">&lt;div class="token-block" data-layer="9" data-slot="1" data-token="TOK-09B"&gt;&lt;/div&gt;</div>
+    <div id="extractedChips" class="extracted-chips">
+      <span class="empty-tray">No &lt;div&gt; tokens extracted yet. Push S3 Stroke to 100% or click "Actuate Stroke".</span>
+    </div>
+  </section>
+
+  <script>
+    const LAYERS = 18;
+    const SLOTS = 3;
+    const SLOT_NAMES = ['LEFT', 'MID', 'RIGHT'];
+    const SLOT_CODES = ['A', 'B', 'C'];
+    const PALETTE = [
+      '#34d399', // emerald
+      '#38bdf8', // sky
+      '#60a5fa', // blue
+      '#a78bfa', // violet
+      '#f472b6', // pink
+      '#f87171', // red
+      '#fb923c', // orange
+      '#facc15', // yellow
+      '#a3e635'  // lime
+    ];
+
+    const state = {
+      locked: false,
+      soundOn: true,
+      s1Layer: 9,   // 1..18
+      s2Slot: 1,    // 0..2
+      s3Stroke: 0,  // 0..100
+      collapsed: false,
+      blocks: [],   // { id, layer, slot, color, extracted }
+      extractedOrder: []
+    };
+
+    // Web Audio API Synthesizer for Stepper & Pop Sounds
+    let audioCtx = null;
+    function playTone(freq, duration, type = 'square', gainVal = 0.04) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const s1Input = document.getElementById('s1Input');
+    const s2Input = document.getElementById('s2Input');
+    const s3Input = document.getElementById('s3Input');
+    const s1Readout = document.getElementById('s1Readout');
+    const s2Readout = document.getElementById('s2Readout');
+    const s3Readout = document.getElementById('s3Readout');
+    const keyLockBtn = document.getElementById('keyLockBtn');
+    const lockStatus = document.getElementById('lockStatus');
+    const pulseExtractBtn = document.getElementById('pulseExtractBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const carriage = document.getElementById('carriage');
+    const pushRod = document.getElementById('pushRod');
+    const turntable = document.getElementById('turntable');
+    const towerStage = document.getElementById('towerStage');
+    const stabilityPill = document.getElementById('stabilityPill');
+    const countPill = document.getElementById('countPill');
+    const domInspector = document.getElementById('domInspector');
+    const extractedChips = document.getElementById('extractedChips');
+
+    function initBlocks() {
+      state.blocks = [];
+      state.extractedOrder = [];
+      state.collapsed = false;
+      state.s3Stroke = 0;
+      s3Input.value = 0;
+      for (let l = 1; l <= LAYERS; l++) {
+        for (let s = 0; s < SLOTS; s++) {
+          const color = PALETTE[(l + s * 2) % PALETTE.length];
+          const code = `TOK-${String(l).padStart(2, '0')}${SLOT_CODES[s]}`;
+          state.blocks.push({
+            id: code,
+            layer: l,
+            slot: s,
+            color,
+            extracted: false
+          });
+        }
+      }
+      renderTower();
+      updateUI();
+    }
+
+    function getTargetBlock() {
+      return state.blocks.find(b => b.layer === state.s1Layer && b.slot === state.s2Slot);
+    }
+
+    function computeStability() {
+      if (state.collapsed) return 0;
+      let penalty = 0;
+      for (let l = 1; l < LAYERS; l++) {
+        const layerBlocks = state.blocks.filter(b => b.layer === l);
+        const rem = layerBlocks.filter(b => !b.extracted);
+        if (rem.length === 0) return 0;
+        if (rem.length === 1 && rem[0].slot !== 1) return 0; // only edge left -> tip!
+        if (rem.length === 1) penalty += 14;
+        else if (rem.length === 2) penalty += 5;
+      }
+      return Math.max(8, 100 - penalty);
+    }
+
+    function renderTower() {
+      towerStage.innerHTML = '';
+      towerStage.className = 'tower-stage' + (state.collapsed ? ' collapsed' : '');
+
+      for (let l = 1; l <= LAYERS; l++) {
+        const layerEl = document.createElement('div');
+        layerEl.className = 'tower-layer' + (l === state.s1Layer && !state.collapsed ? ' targeted' : '');
+        // Subtle alternating offset to mimic perpendicular Jenga layers
+        const altShift = l % 2 === 0 ? 4 : -4;
+        layerEl.style.transform = `translateX(${altShift}px)`;
+
+        for (let s = 0; s < SLOTS; s++) {
+          const block = state.blocks.find(b => b.layer === l && b.slot === s);
+          const divEl = document.createElement('div');
+          const isTarget = l === state.s1Layer && s === state.s2Slot && !state.collapsed;
+          divEl.className = 'token-block' +
+            (isTarget ? ' targeted' : '') +
+            (block.extracted ? ' extracted' : '');
+          divEl.style.backgroundColor = block.color;
+          divEl.dataset.layer = String(l);
+          divEl.dataset.slot = String(s);
+          divEl.dataset.token = block.id;
+          divEl.textContent = block.extracted ? '' : SLOT_CODES[s];
+
+          if (isTarget && !block.extracted && state.s3Stroke > 0) {
+            const slidePx = Math.round((state.s3Stroke / 100) * 44);
+            divEl.style.transform = `translateX(${slidePx}px)`;
+          }
+
+          divEl.addEventListener('click', () => {
+            if (state.locked || state.collapsed) return;
+            state.s1Layer = l;
+            state.s2Slot = s;
+            state.s3Stroke = 0;
+            s1Input.value = l;
+            s2Input.value = s;
+            s3Input.value = 0;
+            playTone(320 + l * 18, 0.04, 'triangle', 0.03);
+            renderTower();
+            updateUI();
+          });
+
+          layerEl.appendChild(divEl);
+        }
+        towerStage.appendChild(layerEl);
+      }
+    }
+
+    function extractCurrentBlock() {
+      if (state.locked || state.collapsed) return;
+      const target = getTargetBlock();
+      if (!target || target.extracted) return;
+
+      target.extracted = true;
+      state.extractedOrder.push(target);
+      playTone(540, 0.08, 'sine', 0.06);
+
+      const stability = computeStability();
+      if (stability === 0) {
+        state.collapsed = true;
+        playTone(95, 0.45, 'sawtooth', 0.08);
+      }
+      renderTower();
+      updateUI();
+    }
+
+    function updateUI() {
+      s1Readout.textContent = `L${String(state.s1Layer).padStart(2, '0')}`;
+      s2Readout.textContent = SLOT_NAMES[state.s2Slot];
+      s3Readout.textContent = `${state.s3Stroke}%`;
+
+      // Move vertical carriage (bottom ~10% to ~86% across 18 layers)
+      const bottomPct = 10 + ((state.s1Layer - 1) / (LAYERS - 1)) * 74;
+      carriage.style.bottom = `${bottomPct}%`;
+
+      // Extend horizontal push rod
+      const rodWidth = 28 + Math.round((state.s3Stroke / 100) * 76);
+      pushRod.style.width = `${rodWidth}px`;
+
+      // Subtle turntable shift for S2 Traverse
+      const tableShift = (state.s2Slot - 1) * 10;
+      turntable.style.transform = `translateX(${tableShift}px)`;
+
+      // Lock state
+      s1Input.disabled = state.locked || state.collapsed;
+      s2Input.disabled = state.locked || state.collapsed;
+      s3Input.disabled = state.locked || state.collapsed;
+      pulseExtractBtn.disabled = state.locked || state.collapsed;
+
+      keyLockBtn.className = 'key-cylinder' + (state.locked ? '' : ' unlocked');
+      lockStatus.className = 'lock-status' + (state.locked ? ' locked' : '');
+      lockStatus.textContent = state.locked ? 'KEY: LOCKED' : 'KEY: UNLOCKED';
+
+      // HUD
+      const stability = computeStability();
+      stabilityPill.innerHTML = `STABILITY: <span>${stability}%</span>`;
+      stabilityPill.className = 'hud-pill' + (stability === 0 ? ' danger' : stability < 55 ? ' warn' : '');
+
+      const extractedCount = state.extractedOrder.length;
+      countPill.innerHTML = `EXTRACTED: <span>${extractedCount} / ${LAYERS * SLOTS}</span>`;
+
+      // Live DOM Inspector
+      const target = getTargetBlock();
+      if (state.collapsed) {
+        domInspector.textContent = '<!-- TOWER COLLAPSED: Press "Reset Tower" to rebuild all 54 <div> blocks -->';
+      } else if (target) {
+        domInspector.textContent = `<div class="token-block${target.extracted ? ' extracted' : ''}" data-layer="${target.layer}" data-slot="${target.slot}" data-token="${target.id}" style="background:${target.color}"></div>`;
+      }
+
+      // Extracted chips
+      if (state.extractedOrder.length === 0) {
+        extractedChips.innerHTML = '<span class="empty-tray">No &lt;div&gt; tokens extracted yet. Push S3 Stroke to 100% or click "Actuate Stroke".</span>';
+      } else {
+        extractedChips.innerHTML = '';
+        state.extractedOrder.forEach(b => {
+          const chip = document.createElement('span');
+          chip.className = 'token-chip';
+          chip.style.backgroundColor = b.color;
+          chip.textContent = `<div id="${b.id}">`;
+          extractedChips.appendChild(chip);
+        });
+      }
+    }
+
+    // Event Listeners
+    s1Input.addEventListener('input', (e) => {
+      state.s1Layer = Number(e.target.value);
+      state.s3Stroke = 0;
+      s3Input.value = 0;
+      playTone(260 + state.s1Layer * 14, 0.03, 'triangle', 0.025);
+      renderTower();
+      updateUI();
+    });
+
+    s2Input.addEventListener('input', (e) => {
+      state.s2Slot = Number(e.target.value);
+      state.s3Stroke = 0;
+      s3Input.value = 0;
+      playTone(420 + state.s2Slot * 45, 0.03, 'triangle', 0.025);
+      renderTower();
+      updateUI();
+    });
+
+    s3Input.addEventListener('input', (e) => {
+      state.s3Stroke = Number(e.target.value);
+      if (state.s3Stroke >= 95) {
+        extractCurrentBlock();
+      } else {
+        renderTower();
+        updateUI();
+      }
+    });
+
+    pulseExtractBtn.addEventListener('click', () => {
+      if (state.locked || state.collapsed) return;
+      state.s3Stroke = 100;
+      s3Input.value = 100;
+      extractCurrentBlock();
+      setTimeout(() => {
+        if (!state.collapsed) {
+          state.s3Stroke = 0;
+          s3Input.value = 0;
+          updateUI();
+        }
+      }, 240);
+    });
+
+    function toggleLock() {
+      state.locked = !state.locked;
+      playTone(state.locked ? 180 : 620, 0.07, 'square', 0.04);
+      updateUI();
+    }
+
+    keyLockBtn.addEventListener('click', toggleLock);
+    keyLockBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleLock();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      playTone(480, 0.08, 'triangle', 0.05);
+      initBlocks();
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      soundToggleBtn.textContent = state.soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      if (state.soundOn) playTone(520, 0.05, 'sine', 0.04);
+    });
+
+    window.onload = initBlocks;
+  </script>
+</body>
+</html>
