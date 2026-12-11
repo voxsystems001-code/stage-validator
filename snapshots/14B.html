@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snapshot 14B — Fresh State Check</title>
+</head>
+<body>
+  <div id="14B" data-record="snapshot" data-supersedes="none" data-follows="14A" data-status="observed-with-limits">
+    <header>
+      <h1>SNAPSHOT 14B</h1>
+      <p>Second observational pass after 14A. This is a new append-only record; 14A is not overwritten.</p>
+    </header>
+
+    <section id="14B-github-state">
+      <h2>GitHub — stage-validator</h2>
+      <ul>
+        <li>Repository: <code>voxsystems001-code/stage-validator</code>.</li>
+        <li>Default branch: <code>main</code>.</li>
+        <li>Latest inspected commit: <code>2723e347bce3fafc96d2329b05fd995d96d54efd</code>, message: <em>Add portable inspection snapshot 14A</em>.</li>
+        <li>That commit is the current branch head in the inspected recent-commit listing; no later commit was present in that listing.</li>
+        <li><code>snapshots/14A.html</code> remains present; fetched blob SHA: <code>e343dd9e4b58df18e89794abbcae77068733b4d3</code>.</li>
+      </ul>
+      <p>Issue #1 (<em>logic</em>) remains open and in Backlog. Its body consists of two image attachments with alt labels <code>GATE EXIT</code> and <code>THEGATE</code>; no explanatory body text or issue comments were found in this pass.</p>
+      <p>Issue: https://github.com/voxsystems001-code/stage-validator/issues/1</p>
+    </section>
+
+    <section id="14B-browser-observations">
+      <h2>Browser — observed references</h2>
+      <ul>
+        <li>A tab titled <em>The Tokenizer — Interactive &lt;div&gt; Block Machine</em> is open as a local <code>file://</code> page. Its contents and DOM were not inspected; browser policy denied access to that local-file protocol.</li>
+        <li>A tab for stage-validator issue #1 is open and its visible text agrees with the GitHub issue read: title <em>logic</em>, Backlog, two image attachments, no comments.</li>
+        <li>A separate tab for <code>voxsystems002-cpu/AMY_RUNTIME</code> issue #1 is open. Its handoff note identifies AMY_RUNTIME as the live shared test ground and states read-only-first, evidence-over-confidence, and human final authority. It separately records that LT-to-DT SSH has not yet been established by a successful terminal test.</li>
+      </ul>
+      <p>These are browser-tab and visible-page observations, not evidence of access to the local Tokenizer file or either physical machine.</p>
+    </section>
+
+    <section id="14B-four-role-clarification">
+      <h2>Clarification — the four roles in 14A</h2>
+      <p>14A represented the conversation envelope with four generic role labels: system, developer, user, and assistant. That is a conceptual role map authored for the snapshot.</p>
+      <p><strong>It is not a verified identification of four missing DOM blocks in the local Tokenizer.</strong> The local file has not been read, so the exact names, number, order, and behavior of its blocks remain unknown.</p>
+    </section>
+
+    <section id="14B-boundaries">
+      <h2>Not tested / not changed</h2>
+      <ul>
+        <li>No reset of the Tokenizer or other environment was performed.</li>
+        <li>No local Tokenizer content was read or edited.</li>
+        <li>No validator source or test file was changed, and the test suite was not run in this pass.</li>
+        <li>No AMY_RUNTIME file, issue, branch, or device state was changed.</li>
+        <li>No relationship between the two gate images and the four validator invariants has been demonstrated.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><strong>Experiment baseline:</strong> compare this 14B record with 14A and with a later user-supplied post-reset view. A reset result must be measured from the actual target page, not inferred from these repository records.</p>
+      <p><strong>Change boundary:</strong> this file is a new standalone snapshot. It does not alter 14A, issue #1, validator code, tests, or the AMY_RUNTIME repository.</p>
+    </footer>
+  </div>
+</body>
+</html>
