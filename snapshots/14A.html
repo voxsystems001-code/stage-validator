@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snapshot 14A — Gate / Stage Validator</title>
+</head>
+<body>
+  <div id="14A" data-record="snapshot" data-date="2026-12-10" data-status="observed-with-limits">
+    <header>
+      <h1>SNAPSHOT 14A</h1>
+      <p>Portable record of one inspection pass. This is an evidence snapshot, not a validator code change.</p>
+    </header>
+
+    <section id="14A-conversation-envelope">
+      <h2>Four message-role blocks</h2>
+      <p>These are the four role labels in the conversation envelope being compared. Only role/function labels are recorded here; no hidden system or developer prompt content is reproduced.</p>
+      <div data-block="system" data-role="system">System — outer operating context and constraints.</div>
+      <div data-block="developer" data-role="developer">Developer — task-specific operating instructions.</div>
+      <div data-block="user" data-role="user">User — supplied request, evidence, and direction.</div>
+      <div data-block="assistant" data-role="assistant">Assistant — produced response or artifact.</div>
+      <p><strong>Boundary:</strong> this maps the conversation's role structure. It does not establish that the local Tokenizer page already contains these same DOM blocks or token IDs.</p>
+    </section>
+
+    <section id="14A-reference-anchor">
+      <h2>Reference anchor — observed</h2>
+      <p>Repository: <code>voxsystems001-code/stage-validator</code>, default branch <code>main</code>.</p>
+      <p>Issue #1, titled <em>logic</em>, contains two image attachments with the visible alternate labels <code>GATE EXIT</code> and <code>THEGATE</code>. At the time of inspection, the issue had no explanatory text and no comments.</p>
+      <p>Reference: https://github.com/voxsystems001-code/stage-validator/issues/1</p>
+    </section>
+
+    <section id="14A-validator-source">
+      <h2>Validator source — observed</h2>
+      <p><code>validator/validate.mjs</code> describes a zero-dependency deterministic validator and names four invariant groups:</p>
+      <ol>
+        <li>Layer separation: stage, state, patch, and manifest.</li>
+        <li>Scene/state structure and bidirectional reference integrity.</li>
+        <li>JSON Patch preconditions and post-patch invariant checks.</li>
+        <li>Order sensitivity (AB versus BA) and file readback verification.</li>
+      </ol>
+      <p>The tests define checks for layer classification, patch behavior, broken references, ordering, byte/hash readback, path traversal rejection, and CLI behavior. The source was inspected; the test suite was not executed during this pass.</p>
+      <p>Source: https://github.com/voxsystems001-code/stage-validator/blob/main/validator/validate.mjs</p>
+      <p>Tests: https://github.com/voxsystems001-code/stage-validator/blob/main/validator/validate.test.mjs</p>
+    </section>
+
+    <section id="14A-unverified">
+      <h2>Unknown / not tested</h2>
+      <ul>
+        <li>The local Tokenizer tab is a local <code>file://</code> page. The connected browser would not grant permission to inspect or edit it, so its DOM and current block list remain unobserved.</li>
+        <li>No mapping has been established between the gate images, the validator's JSON artifact model, and the Tokenizer's visible blocks.</li>
+        <li>This file has not been wired into the Tokenizer or executed through the validator.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><strong>Reset experiment:</strong> preserve this file as the pre-reset reference. After the user resets the target environment, compare whether the four role labels, the gate/validator observations, and the explicit unknowns remain available and correctly attributed.</p>
+      <p><strong>Change boundary:</strong> this snapshot is a new standalone HTML file. No existing validator source, tests, issue body, or branch history was edited.</p>
+    </footer>
+  </div>
+</body>
+</html>
