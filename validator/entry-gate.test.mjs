@@ -126,4 +126,8 @@ test('the 54-field map is a one-to-one D001-D054 mapping', () => {
     assert.equal(FIELD_DRAWER_MAP[index].field_name, FIELD_NAMES[index]);
     assert.equal(FIELD_DRAWER_MAP[index].drawer_id, 'D' + String(index + 1).padStart(3, '0'));
   }
+  const result = buildEntryGate({ ...BASE, dataSheetText: HEADER + '\n' });
+  assert.equal(Object.keys(result.handoff.field_schema.properties).length, 54);
+  assert.equal(result.handoff.field_schema.required.length, 54);
+  assert.equal(result.handoff.field_schema.properties.notes['x-drawer-id'], 'D054');
 });
