@@ -486,6 +486,35 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
+// --- RUDI CATALOG VALIDATOR ---
+export function validateCatalog(doc) {
+  const errors = [];
+  if (!isPlainObject(doc)) return { ok: false, errors: ['Catalog document must be a JSON object.'] };
+  if (doc.catalog_id !== 'RUDI-DRAWER-CATALOG') errors.push('Invalid catalog_id.');
+  if (doc.drawer_count !== 54) errors.push(`Invalid drawer_count. Expected 54, got ${doc.drawer_count}.`);
+
+  if (!Array.isArray(doc.drawers) || doc.drawers.length !== 54) {
+    errors.push(`Catalog must contain exactly 54 drawers.`);
+  } else {
+    const drawerIds = new Set();
+    doc.drawers.forEach((drawer, idx) => {
+      const expectedId = `D${String(idx + 1).padStart(3, '0')}`;
+      const drawerId = isPlainObject(drawer) ? drawer.drawer_id : undefined;
+      if (drawerId !== expectedId) errors.push(`Drawer at index ${idx} has ID "${drawerId}", expected "${expectedId}".`);
+      if (drawerIds.has(drawerId)) errors.push(`Duplicate drawer_id: "${drawerId}".`);
+      drawerIds.add(drawerId);
+
+      if (isPlainObject(drawer) && isPlainObject(drawer.contents) && drawer.contents.physical_inspection_status === 'complete') {
+        const initializedOn = isPlainObject(drawer.provenance) ? drawer.provenance.initialized_on : undefined;
+        if (typeof initializedOn !== 'string' || Number.isNaN(Date.parse(initializedOn))) {
+          errors.push(`Drawer ${drawerId} claims "complete" inspection but lacks a valid date.`);
+        }
+      }
+    });
+  }
+  return { ok: errors.length === 0, errors };
+}
+
 function runCli(argv) {
   const [cmd, ...args] = argv;
   if (!cmd || cmd === '--help' || cmd === '-h') {
@@ -495,6 +524,7 @@ function runCli(argv) {
         '  node validator/validate.mjs state <state.json>',
         '  node validator/validate.mjs patch <state.json> <patch.json>',
         '  node validator/validate.mjs readback <manifest.json> [rootDir]',
+        '  node validator/validate.mjs catalog <drawer-catalog.json>',
       ].join('\n'),
     );
     return 0;
@@ -532,6 +562,14 @@ function runCli(argv) {
       const manifest = readJson(args[0]);
       const rootDir = args[1] ?? path.dirname(path.resolve(args[0]));
       const res = verifyReadback(manifest, rootDir);
+      console.log(JSON.stringify(res, null, 2));
+      return res.ok ? 0 : 1;
+    }
+
+    if (cmd === 'catalog') {
+      if (!args[0]) return 2;
+      const doc = readJson(args[0]);
+      const res = validateCatalog(doc);
       console.log(JSON.stringify(res, null, 2));
       return res.ok ? 0 : 1;
     }
