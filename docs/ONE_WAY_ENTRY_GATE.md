@@ -55,7 +55,7 @@ node validator/entry-gate.mjs \
   --sheet "deployment/Token Log.csv"
 ~~~
 
-The output is a JSON envelope. On success, handoff contains the exact deployment rule text, the supplied sheet bytes and digest, parsed event rows, and the D001-D054 field map. That is the baseline supplied to the next task.
+The output is a JSON envelope. On success, handoff contains the exact deployment rule text, the supplied sheet bytes and digest, parsed event rows, the complete 54-property field schema (including descriptions and entry guidance), and the D001-D054 field map. That complete contract is supplied to the next task.
 
 ## One-way boundary
 
