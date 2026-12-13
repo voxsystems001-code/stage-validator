@@ -34,7 +34,7 @@ The gate does not load VOX_MANIFEST.md as a universal rulebook. Missing 54_DATA_
 Usage:
 node validator/entry-gate.mjs --deployment-id ID --rules DEPLOYMENT_RULES.md --rules-sha256 TRUSTED_DEPLOYMENT_SHA256 --sheet "Token Log.csv"
 
-Only READY_FOR_WORK includes the exact deployment rules, sheet bytes, parsed records, and D001-D054 field map for the next task. The gate is read-only and does not grant repository write permission.
+Only READY_FOR_WORK includes the exact deployment rules, sheet bytes, parsed records, complete 54-field schema with descriptions/guidance, and D001-D054 field map for the next task. The gate is read-only and does not grant repository write permission.
 
 Important: the CLI enforces this boundary only when the caller runs it before starting the next task. The gateway- HTML page has not yet been wired to this CLI or a local orchestrator, so this does not yet force arbitrary models or direct GitHub visitors through the gate.
 
