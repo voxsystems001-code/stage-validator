@@ -1,0 +1,695 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/voxsystems001-code/rudi.valid/blob/main/54-field-schema.json",
+  "title": "Tokenizer 54-Field Cold-Drop Record",
+  "description": "Strict record shape derived from the uploaded Tokenizer 54-Column Cold-Drop Log workbook, Field Guide sheet. One record represents one token-level event or one explicitly logged transition. Null is used only for an inapplicable or not-yet-captured field; keys may not be omitted.",
+  "$comment": "Field order is preserved from the workbook. Field n maps to drawer Dnnn as a project-level index convention. This mapping does not mean a field value is itself a separate record or prove a physical drawer state.",
+  "type": "object",
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this log row.",
+      "x-entry-guidance": "Use a stable ID; do not reuse.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D001"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier shared by rows from the same tokenizer execution.",
+      "x-entry-guidance": "Keep constant across one run.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D002"
+    },
+    "event_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic event order within a run.",
+      "x-entry-guidance": "Start at 1; increment without reordering.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D003"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the event was captured.",
+      "x-entry-guidance": "ISO 8601, e.g. 2026-12-09T22:00:00Z.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D004",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "operator": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Person or process recording the observation.",
+      "x-entry-guidance": "Use a non-sensitive project label.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D005"
+    },
+    "test_case_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Identifier for the test or claim being exercised.",
+      "x-entry-guidance": "Link to a test-case register if one exists.",
+      "x-field-group": "Record identity",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D006"
+    },
+    "stage_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Stage artifact or stage execution identifier.",
+      "x-entry-guidance": "Use the exact stage ID.",
+      "x-field-group": "Record identity",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D007"
+    },
+    "beat_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Beat/clip identifier inside the staged sequence.",
+      "x-entry-guidance": "Preserve authored IDs and order.",
+      "x-field-group": "Record identity",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D008"
+    },
+    "artifact_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact filename of the source artifact.",
+      "x-entry-guidance": "Preserve case exactly.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D009"
+    },
+    "artifact_uri_or_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Location from which the artifact was read.",
+      "x-entry-guidance": "Use repository URL or local relative path.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D010"
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 digest of the exact source bytes.",
+      "x-entry-guidance": "64 lowercase hex characters.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D011"
+    },
+    "artifact_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Exact byte length of the source artifact.",
+      "x-entry-guidance": "Integer measured from the same bytes hashed.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D012"
+    },
+    "media_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "MIME/type label for the source artifact.",
+      "x-entry-guidance": "Examples: video/mp4, image/webp, text/plain.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D013"
+    },
+    "source_layer": {
+      "enum": [
+        "stage",
+        "state",
+        "patch",
+        "manifest",
+        "media",
+        "token_log",
+        "other"
+      ],
+      "description": "Artifact layer classification.",
+      "x-entry-guidance": "Choose stage/state/patch/manifest/media/token_log/other.",
+      "x-field-group": "Artifact provenance",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D014"
+    },
+    "input_text_raw": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Original input before normalization or preprocessing.",
+      "x-entry-guidance": "Preserve exact characters and whitespace.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D015"
+    },
+    "input_text_normalized": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Input after explicitly recorded normalization.",
+      "x-entry-guidance": "Do not replace or erase raw input.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D016"
+    },
+    "input_encoding": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Encoding used to turn source text into bytes.",
+      "x-entry-guidance": "Usually UTF-8; record actual value.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D017"
+    },
+    "unicode_normalization": {
+      "enum": [
+        "NFC",
+        "NFD",
+        "NFKC",
+        "NFKD",
+        "NONE"
+      ],
+      "description": "Unicode normalization form, if any.",
+      "x-entry-guidance": "Record NFC/NFD/NFKC/NFKD or NONE.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D018"
+    },
+    "pretokenization_rule": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Rule or mode applied before token segmentation.",
+      "x-entry-guidance": "Record exact setting/version, not a paraphrase.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D019"
+    },
+    "tokenizer_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Tokenizer implementation or family.",
+      "x-entry-guidance": "Use the exact implementation label.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D020"
+    },
+    "tokenizer_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Tokenizer release/version or commit.",
+      "x-entry-guidance": "Record immutable version where possible.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D021"
+    },
+    "model_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Model identifier associated with the tokenizer.",
+      "x-entry-guidance": "Use exact model/revision label if applicable.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D022"
+    },
+    "vocab_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Digest of the vocabulary data used.",
+      "x-entry-guidance": "Hash the exact vocab artifact.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D023"
+    },
+    "merge_rules_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Digest of merge/rank rules, if applicable.",
+      "x-entry-guidance": "Leave blank if the tokenizer has no merge-rules file.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D024"
+    },
+    "special_tokens_config": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "null"
+      ],
+      "description": "Special-token definitions and handling configuration.",
+      "x-entry-guidance": "Record token spellings, IDs, and policy or link to a config artifact.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D025"
+    },
+    "truncation_padding_policy": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "Truncation and padding settings applied to the input.",
+      "x-entry-guidance": "Record max length, side, pad token, and policy where applicable.",
+      "x-field-group": "Input + tokenizer config",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D026"
+    },
+    "token_index": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Zero-based token position in the emitted token sequence.",
+      "x-entry-guidance": "Preserve original sequence order.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D027"
+    },
+    "token_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Readable spelling/display form of the token piece.",
+      "x-entry-guidance": "Store exact emitted piece; escape only for display when needed.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D028"
+    },
+    "token_id": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ],
+      "description": "Numeric or symbolic vocabulary ID for this token.",
+      "x-entry-guidance": "Preserve the tokenizer's native representation.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D029"
+    },
+    "byte_start": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Start byte offset in the encoded input.",
+      "x-entry-guidance": "Proposed zero-based, half-open offset convention.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D030"
+    },
+    "byte_end": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "End byte offset in the encoded input.",
+      "x-entry-guidance": "Exclusive end offset; same convention as byte_start.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D031"
+    },
+    "char_start": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Start character offset in the input string.",
+      "x-entry-guidance": "Proposed zero-based, half-open offset convention.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D032"
+    },
+    "char_end": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "End character offset in the input string.",
+      "x-entry-guidance": "Exclusive end offset; same convention as char_start.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D033"
+    },
+    "token_kind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Classification of the emitted item.",
+      "x-entry-guidance": "Examples: ordinary, special, byte-fallback, unknown; use tokenizer-native labels.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D034"
+    },
+    "is_special_token": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the item is a special/control token.",
+      "x-entry-guidance": "Choose TRUE or FALSE.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D035"
+    },
+    "source_segment_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Input segment/chunk identifier that produced the token.",
+      "x-entry-guidance": "Useful when input is chunked or segmented.",
+      "x-field-group": "Token stream",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D036"
+    },
+    "token_piece_sequence": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Readable local sequence of neighboring token pieces or a compact sequence label.",
+      "x-entry-guidance": "Use a stable notation; do not imply it is the tokenizer's native internal state.",
+      "x-field-group": "Token stream",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D037"
+    },
+    "s1_index": {
+      "type": [
+        "number",
+        "string",
+        "null"
+      ],
+      "description": "Recorded S1 control value: INDEX.",
+      "x-entry-guidance": "Record raw slider/value exactly; include units or scale convention in notes.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Retained project vocabulary",
+      "x-drawer-id": "D038"
+    },
+    "s2_traverse": {
+      "type": [
+        "number",
+        "string",
+        "null"
+      ],
+      "description": "Recorded S2 control value: TRAVERSE.",
+      "x-entry-guidance": "Record raw slider/value exactly; include units or scale convention in notes.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Retained project vocabulary",
+      "x-drawer-id": "D039"
+    },
+    "s3_stroke": {
+      "type": [
+        "number",
+        "string",
+        "null"
+      ],
+      "description": "Recorded S3 control value: STROKE.",
+      "x-entry-guidance": "Record raw slider/value exactly; include units or scale convention in notes.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Retained project vocabulary",
+      "x-drawer-id": "D040"
+    },
+    "block_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Identifier of the token/block object represented in the machine mapping.",
+      "x-entry-guidance": "Use stable block identity; don't recycle IDs within a run.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D041"
+    },
+    "lane_or_hole_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Identifier of the lane, hole, or route used by the block.",
+      "x-entry-guidance": "Preserve routing identity and case.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D042"
+    },
+    "machine_state_before": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "Captured machine/simulator state before the operation.",
+      "x-entry-guidance": "Use a snapshot ID or canonical state representation.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D043"
+    },
+    "operation_or_transition": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "Operation applied at this event.",
+      "x-entry-guidance": "Record exact operation and parameters.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D044"
+    },
+    "machine_state_after": {
+      "type": [
+        "object",
+        "string",
+        "null"
+      ],
+      "description": "Captured machine/simulator state after the operation.",
+      "x-entry-guidance": "Use a snapshot ID or canonical state representation.",
+      "x-field-group": "Block machine mapping",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D045"
+    },
+    "sequence_order_label": {
+      "anyOf": [
+        {
+          "enum": [
+            "AB",
+            "BA",
+            "AB_THEN_BA",
+            "BA_THEN_AB",
+            "UNSPECIFIED"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Label for the tested operation ordering.",
+      "x-entry-guidance": "Use AB, BA, AB_THEN_BA, BA_THEN_AB, or UNSPECIFIED.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Project-aligned addition",
+      "x-drawer-id": "D046"
+    },
+    "ab_result": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Recorded output for operation B(A(x)) or the project's explicitly named AB path.",
+      "x-entry-guidance": "Keep the operation definition consistent across the comparison.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Retained project vocabulary",
+      "x-drawer-id": "D047"
+    },
+    "ba_result": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Recorded output for operation A(B(x)) or the project's explicitly named BA path.",
+      "x-entry-guidance": "Keep the operation definition consistent across the comparison.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Retained project vocabulary",
+      "x-drawer-id": "D048"
+    },
+    "order_sensitivity_check": {
+      "enum": [
+        "PENDING",
+        "AB≠BA",
+        "AB=BA"
+      ],
+      "description": "Formula comparison of the AB and BA result cells.",
+      "x-entry-guidance": "PENDING until both are filled; then AB≠BA or AB=BA.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Derived formula",
+      "x-drawer-id": "D049"
+    },
+    "expected_output": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Expected canonical result for this event/test.",
+      "x-entry-guidance": "Use the same serialization convention as observed_output.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D050"
+    },
+    "observed_output": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Actual canonical result observed from the tokenizer/simulator.",
+      "x-entry-guidance": "Preserve actual output; don't rewrite to expected value.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D051"
+    },
+    "verification_status": {
+      "enum": [
+        "PENDING",
+        "MATCH",
+        "MISMATCH"
+      ],
+      "description": "Formula comparison of expected_output and observed_output.",
+      "x-entry-guidance": "PENDING until both are filled; then MATCH or MISMATCH.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Derived formula",
+      "x-drawer-id": "D052"
+    },
+    "evidence_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Digest of the captured evidence bundle or output artifact.",
+      "x-entry-guidance": "Hash exact evidence bytes; identify artifact in notes or URI field.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D053"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Context, anomalies, caveats, or links to supporting evidence.",
+      "x-entry-guidance": "Keep factual; record deviations rather than silently correcting them.",
+      "x-field-group": "Order + verification",
+      "x-origin": "Practical logging field",
+      "x-drawer-id": "D054"
+    }
+  },
+  "required": [
+    "record_id",
+    "run_id",
+    "event_seq",
+    "timestamp_utc",
+    "operator",
+    "test_case_id",
+    "stage_id",
+    "beat_id",
+    "artifact_name",
+    "artifact_uri_or_path",
+    "artifact_sha256",
+    "artifact_bytes",
+    "media_type",
+    "source_layer",
+    "input_text_raw",
+    "input_text_normalized",
+    "input_encoding",
+    "unicode_normalization",
+    "pretokenization_rule",
+    "tokenizer_name",
+    "tokenizer_version",
+    "model_id",
+    "vocab_sha256",
+    "merge_rules_sha256",
+    "special_tokens_config",
+    "truncation_padding_policy",
+    "token_index",
+    "token_text",
+    "token_id",
+    "byte_start",
+    "byte_end",
+    "char_start",
+    "char_end",
+    "token_kind",
+    "is_special_token",
+    "source_segment_id",
+    "token_piece_sequence",
+    "s1_index",
+    "s2_traverse",
+    "s3_stroke",
+    "block_id",
+    "lane_or_hole_id",
+    "machine_state_before",
+    "operation_or_transition",
+    "machine_state_after",
+    "sequence_order_label",
+    "ab_result",
+    "ba_result",
+    "order_sensitivity_check",
+    "expected_output",
+    "observed_output",
+    "verification_status",
+    "evidence_sha256",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "minProperties": 54,
+  "maxProperties": 54,
+  "x-field-count": 54,
+  "x-source-workbook": "tokenizer_54_column_cold_drop_log.xlsx",
+  "x-source-sheet": "Field Guide"
+}
