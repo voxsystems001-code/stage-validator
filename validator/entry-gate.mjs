@@ -256,6 +256,7 @@ export function buildEntryGate({
         raw_csv: dataSheetText,
         empty_sheet_is_valid: true,
       },
+      field_schema: FIELD_SCHEMA,
       field_drawer_map: FIELD_DRAWER_MAP,
       boundary: {
         source_data_modified: false,
