@@ -1,0 +1,333 @@
+{
+  "mapping_version": "1.0.0",
+  "source_workbook": "tokenizer_54_column_cold_drop_log.xlsx",
+  "source_sheet": "Field Guide",
+  "mapping_rule": "Field number n maps to drawer ID Dnnn.",
+  "field_count": 54,
+  "mappings": [
+    {
+      "field_number": 1,
+      "field_name": "record_id",
+      "drawer_id": "D001",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 2,
+      "field_name": "run_id",
+      "drawer_id": "D002",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 3,
+      "field_name": "event_seq",
+      "drawer_id": "D003",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 4,
+      "field_name": "timestamp_utc",
+      "drawer_id": "D004",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 5,
+      "field_name": "operator",
+      "drawer_id": "D005",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 6,
+      "field_name": "test_case_id",
+      "drawer_id": "D006",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 7,
+      "field_name": "stage_id",
+      "drawer_id": "D007",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 8,
+      "field_name": "beat_id",
+      "drawer_id": "D008",
+      "group": "Record identity"
+    },
+    {
+      "field_number": 9,
+      "field_name": "artifact_name",
+      "drawer_id": "D009",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 10,
+      "field_name": "artifact_uri_or_path",
+      "drawer_id": "D010",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 11,
+      "field_name": "artifact_sha256",
+      "drawer_id": "D011",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 12,
+      "field_name": "artifact_bytes",
+      "drawer_id": "D012",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 13,
+      "field_name": "media_type",
+      "drawer_id": "D013",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 14,
+      "field_name": "source_layer",
+      "drawer_id": "D014",
+      "group": "Artifact provenance"
+    },
+    {
+      "field_number": 15,
+      "field_name": "input_text_raw",
+      "drawer_id": "D015",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 16,
+      "field_name": "input_text_normalized",
+      "drawer_id": "D016",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 17,
+      "field_name": "input_encoding",
+      "drawer_id": "D017",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 18,
+      "field_name": "unicode_normalization",
+      "drawer_id": "D018",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 19,
+      "field_name": "pretokenization_rule",
+      "drawer_id": "D019",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 20,
+      "field_name": "tokenizer_name",
+      "drawer_id": "D020",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 21,
+      "field_name": "tokenizer_version",
+      "drawer_id": "D021",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 22,
+      "field_name": "model_id",
+      "drawer_id": "D022",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 23,
+      "field_name": "vocab_sha256",
+      "drawer_id": "D023",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 24,
+      "field_name": "merge_rules_sha256",
+      "drawer_id": "D024",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 25,
+      "field_name": "special_tokens_config",
+      "drawer_id": "D025",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 26,
+      "field_name": "truncation_padding_policy",
+      "drawer_id": "D026",
+      "group": "Input + tokenizer config"
+    },
+    {
+      "field_number": 27,
+      "field_name": "token_index",
+      "drawer_id": "D027",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 28,
+      "field_name": "token_text",
+      "drawer_id": "D028",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 29,
+      "field_name": "token_id",
+      "drawer_id": "D029",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 30,
+      "field_name": "byte_start",
+      "drawer_id": "D030",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 31,
+      "field_name": "byte_end",
+      "drawer_id": "D031",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 32,
+      "field_name": "char_start",
+      "drawer_id": "D032",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 33,
+      "field_name": "char_end",
+      "drawer_id": "D033",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 34,
+      "field_name": "token_kind",
+      "drawer_id": "D034",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 35,
+      "field_name": "is_special_token",
+      "drawer_id": "D035",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 36,
+      "field_name": "source_segment_id",
+      "drawer_id": "D036",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 37,
+      "field_name": "token_piece_sequence",
+      "drawer_id": "D037",
+      "group": "Token stream"
+    },
+    {
+      "field_number": 38,
+      "field_name": "s1_index",
+      "drawer_id": "D038",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 39,
+      "field_name": "s2_traverse",
+      "drawer_id": "D039",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 40,
+      "field_name": "s3_stroke",
+      "drawer_id": "D040",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 41,
+      "field_name": "block_id",
+      "drawer_id": "D041",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 42,
+      "field_name": "lane_or_hole_id",
+      "drawer_id": "D042",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 43,
+      "field_name": "machine_state_before",
+      "drawer_id": "D043",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 44,
+      "field_name": "operation_or_transition",
+      "drawer_id": "D044",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 45,
+      "field_name": "machine_state_after",
+      "drawer_id": "D045",
+      "group": "Block machine mapping"
+    },
+    {
+      "field_number": 46,
+      "field_name": "sequence_order_label",
+      "drawer_id": "D046",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 47,
+      "field_name": "ab_result",
+      "drawer_id": "D047",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 48,
+      "field_name": "ba_result",
+      "drawer_id": "D048",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 49,
+      "field_name": "order_sensitivity_check",
+      "drawer_id": "D049",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 50,
+      "field_name": "expected_output",
+      "drawer_id": "D050",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 51,
+      "field_name": "observed_output",
+      "drawer_id": "D051",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 52,
+      "field_name": "verification_status",
+      "drawer_id": "D052",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 53,
+      "field_name": "evidence_sha256",
+      "drawer_id": "D053",
+      "group": "Order + verification"
+    },
+    {
+      "field_number": 54,
+      "field_name": "notes",
+      "drawer_id": "D054",
+      "group": "Order + verification"
+    }
+  ]
+}

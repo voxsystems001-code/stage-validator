@@ -26,6 +26,21 @@ Known limits
 Readback follows symlinks, so a link inside the root can point to a file outside it and still pass.
 A manifest entry with no byte count, hash or substring passes if the file exists.
 The catalog check has no tests.
+One-way entry gate
+The repository now includes a fail-closed entry gate. It requires a deployment ID, a deployment-specific rules file, a separately supplied SHA-256 pin for those exact rule bytes, and a CSV export of the Token Log worksheet.
+
+The gate does not load VOX_MANIFEST.md as a universal rulebook. Missing 54_DATA_SHEET returns BLOCKED / EXPECTING 54 DATA SHEET with no handoff. A header-only 54-column sheet is a valid zero-event baseline; prepared formula-only PENDING template rows are not counted as events.
+
+Usage:
+node validator/entry-gate.mjs --deployment-id ID --rules DEPLOYMENT_RULES.md --rules-sha256 TRUSTED_DEPLOYMENT_SHA256 --sheet "Token Log.csv"
+
+Only READY_FOR_WORK includes the exact deployment rules, sheet bytes, parsed records, complete 54-field schema with descriptions/guidance, and D001-D054 field map for the next task. The gate is read-only and does not grant repository write permission.
+
+Important: the CLI enforces this boundary only when the caller runs it before starting the next task. The gateway- HTML page has not yet been wired to this CLI or a local orchestrator, so this does not yet force arbitrary models or direct GitHub visitors through the gate.
+
+Tests:
+node --test validator/*.test.mjs
+
 Design goal (not implemented here)
 
 The validator is intended to serve a three-part retrieval architecture:
